@@ -1,0 +1,4 @@
+dataset,classical_bagging,decision_tree,dagging,random_forest,extra_trees,random_subspace,classical_boosting,adaboost,catboost,xgboost,lightgbm,logitboost,classical_stacking,two_level_stacking,multi_level_stacking
+D12,1.0,0.98,0.99,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+D13,1.0,0.99,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+D14,0.81,0.61,0.72,0.8,0.83,0.77,0.8,0.81,0.79,0.84,0.81,0.84,0.68,0.81,0.78

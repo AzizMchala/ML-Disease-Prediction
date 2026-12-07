@@ -30,3 +30,12 @@ MODELS = [
     "multi_level_stacking",
 ]
 METRICS = ["accuracy", "precision", "recall", "f1", "auc", "auprc"]
+
+# Article metric averaging, inferred from its reported tables:
+# - bagging family + classical boosting: positive-class values
+# - the remaining boosted and stacking models: weighted average
+# Both variants are computed in evaluate.py for reproducible article comparison.
+ARTICLE_WEIGHTED_MODELS = {
+    "adaboost", "catboost", "xgboost", "lightgbm", "logitboost",
+    "classical_stacking", "two_level_stacking", "multi_level_stacking",
+}
