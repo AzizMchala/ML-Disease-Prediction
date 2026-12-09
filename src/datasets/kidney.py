@@ -51,8 +51,12 @@ def _transform_d13(df: pd.DataFrame) -> pd.DataFrame:
 def _transform_d14(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     df.columns = [str(c).strip() for c in df.columns]
+    # Le fichier Kaggle est trié par classe (45 sains puis 45 malades) et contient
+    # l'index d'export "Unnamed: 0". L'article annonce 7 attributs : il a donc gardé
+    # cet index, qui révèle la classe (fuite). On le garde sous le nom "row_id" pour
+    # reproduire l'article ; le résultat honnête s'obtient avec --drop row_id.
     if "Unnamed: 0" in df.columns:
-        df = df.drop(columns=["Unnamed: 0"])
+        df = df.rename(columns={"Unnamed: 0": "row_id"})
     if set(df["target"].dropna().unique()) - {0, 1}:
         raise ValueError("D14: valeurs inattendues dans la cible target")
     df["target"] = df["target"].astype(int)
@@ -73,7 +77,7 @@ DATASETS = {
         "disease": "kidney",
         "name": "Chronic Kidney Disease",
         "url": "https://www.kaggle.com/datasets/abhia1999/chronic-kidney-disease",
-        "files": ["D13.csv", "kidney_disease.csv", "chronic_kidney_disease.csv"],
+        "files": ["D13.csv", "new_model.csv"],
         "target": "Class",
         "expected": (400, 250, 150),
         "transform": _transform_d13,
