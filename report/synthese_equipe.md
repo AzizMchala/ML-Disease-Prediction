@@ -39,7 +39,7 @@ indicatif.
 |---|---|---|
 | D3 | Copie dupliquée de D2 (723 doublons) | 98,6 % → 76,9 % sans doublons |
 | D4 | `time` = durée de suivi (connue après l'événement) | article reproduit seulement sans `time` |
-| D8, D10 | 51 % et 71 % de lignes en double | 98 → 88 % et 93 → 80 % sans doublons |
+| D8, D10 | 51 % et 71 % de lignes en double | 98 → 88 % et 96 → 82 % sans doublons |
 | D9 | Zéros impossibles (Insulin 49 %) = manquants masqués | biais de normalisation |
 | D12 | Classes inversées dans le tableau 2 de l'article | — |
 | D14 | Index d'un fichier trié par classe = 7e attribut de l'article | 100 % → 75 % sans l'index |

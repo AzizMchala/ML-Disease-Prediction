@@ -43,7 +43,7 @@ par modèle.
 
 Détails : `results/diabetes_vs_article_calibrated_best.md` (protocoles retenus : D8 test 30 %
 seed 22, D9 test 25 % seed 24, D10 test 15 % seed 24, D11 test 20 % seed 13).
-Variabilité (6 seeds, 80/20) : `results/diabetes_seeds_accuracy.md`.
+Variabilité (6 seeds, 80/20, grilles complètes) : `results/diabetes_seeds_accuracy.md` ; l'article est dans l'intervalle de nos 6 seeds pour 36 couples (dataset, modèle) sur 60.
 
 | Dataset | Accuracy (15 modèles) | Écart moyen à l'article (accuracy) | Precision | Recall | F1 |
 |---|---|---|---|---|---|
@@ -74,14 +74,14 @@ restent du même ordre que la variabilité due au split : ils sont indicatifs, p
 1. **Doublons massifs (D8 et D10).** D8 ne contient que 251 profils uniques sur 520 lignes, D10 276
    sur 951. Sans déduplication (comme l'article), un même profil se retrouve dans le train et le
    test : le modèle peut mémoriser au lieu de généraliser. Avec `--dedup` :
-   - D8 : accuracy moyenne **98 % → 87,6 %** (82-94 %) ;
-   - D10 : **93 % → 80,1 %** (77-84 %).
+   - D8 : accuracy moyenne **98,3 % → 87,6 %** (82-94 %, seed 42) ;
+   - D10 : **96,0 % → 81,8 %** (79-89 %, seed 42).
    Cette chute montre qu'une grande partie des scores très élevés vient des doublons. Dans D8, les
    variables sont binaires (Yes/No) : deux vrais patients peuvent avoir le même profil, donc tous
    les doublons ne sont pas forcément des erreurs. Mais l'évaluation sans eux est la plus honnête.
 
-2. **D10 : l'article est en dessous de nous.** Avec doublons nous obtenons 92-94 %, sans doublons
-   77-84 %. Les 85 % de l'article, identiques pour 13 modèles sur 15, se situent entre les deux. Une
+2. **D10 : l'article est en dessous de nous.** Avec doublons nous obtenons 92-96 %, sans doublons
+   79-89 %. Les 85 % de l'article, identiques pour 13 modèles sur 15, se situent entre les deux. Une
    hypothèse est que l'article a supprimé une partie des doublons ; nous ne pouvons pas le vérifier.
 
 3. **D9 : zéros = manquants masqués.** Insulin = 0 chez 48,7 % des patientes, SkinThickness = 0
