@@ -36,6 +36,15 @@ DIRECT_SOURCES = {
         "type": "arff_zip",
         "zip_member": "messidor_features.arff",
     },
+    # Peau : un seul fichier de l'archive Kaggle (les images ne sont pas nécessaires)
+    "D15": {
+        "url": "https://www.kaggle.com/api/v1/datasets/download/kmader/skin-cancer-mnist-ham10000/HAM10000_metadata.csv",
+        "type": "csv_maybe_zip",
+    },
+    "D16": {
+        "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/dermatology/dermatology.data",
+        "type": "uci_dermatology",
+    },
 }
 
 
@@ -69,6 +78,15 @@ def download(dataset_id: str):
             out.write_bytes(z.read(ds_info["zip_member"]))
         elif ds_info["type"] == "csv":
             out.write_bytes(raw_data)
+        elif ds_info["type"] == "csv_maybe_zip":
+            if raw_data[:2] == b"PK":
+                z = zipfile.ZipFile(io.BytesIO(raw_data))
+                raw_data = z.read(z.namelist()[0])
+            out.write_bytes(raw_data)
+        elif ds_info["type"] == "uci_dermatology":
+            from src.datasets.skin import DERM_COLS
+            df_d = pd.read_csv(io.BytesIO(raw_data), header=None, names=DERM_COLS)
+            df_d.to_csv(out, index=False)
         elif ds_info["type"] == "arff_zip":
             z = zipfile.ZipFile(io.BytesIO(raw_data))
             content = z.read(ds_info["zip_member"]).decode("utf-8", errors="ignore")
