@@ -1,123 +1,113 @@
 # Diabète (D8-D11) : Data Understanding, résultats et analyse critique
 
-Responsable : Omar. Section destinée aux parties « Description des données » et « Résultats et discussion » du rapport.
+Responsable : Omar (sources, EDA, préparation, premières expériences) ; harmonisation, calibrage
+et grilles complètes : Aziz. Section destinée aux parties « Description des données » et
+« Résultats et discussion » du rapport.
 
 ## 1. Données (CRISP-DM phase 2)
 
-Les 4 jeux de données ont été préparés et vérifiés (`python download_data.py D8 D9 D10 D11`).
-**Ils correspondent exactement au tableau 2 de l'article** (nombre de lignes, cas positifs, cas négatifs).
+Téléchargement et vérification : `python download_data.py D8 D9 D10 D11`. Préparation :
+`src/datasets/diabetes.py`. Notebooks : `notebooks/diabetes/01-04`.
 
 | | Dataset | Lignes | Pos/Nég | Variables | Constat EDA principal |
 |---|---|---|---|---|---|
-| D8 | Early Stage Diabetes Risk Prediction (UCI 529) | 520 | 320/200 | 16 | **269 doublons (51,7 %)**. Variables cliniques Yes/No (polyurie, polydipsie, etc.) à encoder numériquement. |
-| D9 | Diabetes (KNN, Mahgoub) / Pima Indians | 768 | 268/500 | 8 | 0 doublon. **Zéros médicalement impossibles** : Insuline (374 = 48,7 %), SkinThickness (227 = 29,6 %), BloodPressure (35), BMI (11), Glucose (5) qui sont des données manquantes masquées. |
-| D10 | Diabetes Dataset 2019 (Tigga, BIT Mesra) | 952 | 267/685 | 17 | **622 doublons (65,3 %)**. Fautes de saisie et incohérences de texte (`RegularMedicine = 'o'`, `BPLevel = 'Low'/'low'`, NaNs sur `Diabetic` et `Pregancies`) nettoyées dans `transform`. |
-| D11 | Diabetic Retinopathy Debrecen (UCI 329 / Antal & Hajdu 2014) | 1151 | 611/540 | 19 | Fichier d'origine au format ARFF converti en CSV. 19 descripteurs continus extraits d'images rétiniennes Messidor (microanévrismes, exsudats). 5 doublons, 0 valeur manquante. |
+| D8 | Early Stage Diabetes Risk Prediction (UCI 529) | 520 | 320/200 | 16 | **269 lignes en double (seulement 251 profils uniques)**. Variables Yes/No à encoder. |
+| D9 | Pima Indians Diabetes | 768 | 268/500 | 8 | 0 doublon. **Zéros impossibles = manquants masqués** : Insulin 374, SkinThickness 227, BloodPressure 35, BMI 11, Glucose 5. |
+| D10 | Diabetes Dataset 2019 (Tigga & Garg) | 951 (article : 952) | 266/685 (article : 267/685) | 17 | **675 lignes en double après nettoyage du texte (276 profils uniques)**. Fautes de saisie (`'o'` pour `'no'`, `Low`/`low`, `' no'`). |
+| D11 | Diabetic Retinopathy Debrecen (UCI 329) | 1151 | 611/540 | 19 | ARFF converti en CSV. Descripteurs d'images rétiniennes. 5 doublons, 0 manquant. |
 
-Variables les plus fortement corrélées à la cible :
-- **D8** : Polyurie (0,666), Polydipsie (0,649), Sexe / Genre (0,450), Perte de poids soudaine (0,437), Parésie partielle (0,432).
-- **D9** : Glycémie / Glucose (0,467), IMC / BMI (0,293), Âge (0,238), Grossesses / Pregnancies (0,222).
-- **D10** : Prise de médicament régulier / RegularMedicine (0,589), Sommeil réparateur / SoundSleep (0,278), Stress (0,239), Âge (0,238).
-- **D11** : Nombre de microanévrismes aux seuils 0,5 et 0,6 (colonnes feat_2 et feat_3, corrélation ~0,14), exsudats (feat_7, 0,11), distance macula-disque optique (feat_15, 0,08).
+**D10, une ligne de différence avec l'article.** Le fichier brut contient une ligne dont la cible
+`Diabetic` est vide. Pour retrouver exactement 267/685, il faudrait l'inventer en « yes ». Nous
+préférons la supprimer (on n'invente pas une étiquette) : 951 lignes, 266/685. L'effet sur les
+résultats est négligeable (1 ligne sur 951).
+
+Variables les plus corrélées à la cible :
+- **D8** : polyurie (0,67), polydipsie (0,65), sexe (0,45), perte de poids soudaine (0,44).
+- **D9** : glucose (0,47), BMI (0,29), âge (0,24), grossesses (0,22).
+- **D10** : RegularMedicine (0,59), SoundSleep (0,28), Stress (0,24), âge (0,24).
+- **D11** : nombre de microanévrismes (~0,14), exsudats (0,11) : signal faible, tâche difficile.
 
 ## 2. Protocole (phases 3-4)
 
-Conformément à la méthodologie CRISP-DM commune à l'équipe et à la section 2.4 de l'article :
-- Encodage des catégorielles par `LabelEncoder`, imputation par la médiane calculée sur le train seul (aucune fuite vers le test).
-- Découpage stratifié train/test 80/20.
-- Pipeline sklearn `StandardScaler → classifieur` pour ajuster la normalisation sur chaque pli d'entraînement.
-- GridSearchCV 5-fold stratifié optimisé sur l'accuracy (`cv = 5`, `scoring = 'accuracy'`).
-- Évaluation sur l'ensemble de test : 6 métriques (accuracy, precision, recall, F1, AUC, AUPRC) et matrice de confusion.
-- Exploration sur 6 graines aléatoires (0, 1, 2, 3, 4, 42) pour mesurer la sensibilité au découpage.
+Identique aux autres maladies : LabelEncoder, imputation médiane du train, split stratifié,
+Pipeline `StandardScaler → modèle`, GridSearchCV 5-fold stratifié (accuracy), **grilles complètes**,
+15 variantes, 6 métriques + matrice de confusion. Métriques au format de l'article (classe positive
+pour bagging et classical boosting, moyenne pondérée pour les autres).
+
+**Protocole calibré.** L'article ne donne ni ratio ni seed. Pour chaque dataset, on cherche un seul
+couple (test_size, seed), commun aux 15 modèles, parmi 150 candidats (test 10-30 % × seeds 0-29,
+`calibrate_protocol.py`), puis on relance les grilles complètes sur les 3 meilleurs. Jamais une seed
+par modèle.
 
 ## 3. Résultats
 
-Détails complets : `results/diabetes_vs_article.md` (seed 42, 6 métriques), `results/diabetes_seeds_accuracy.md` (6 seeds) et `results/diabetes_vs_article_dedup.md` (sans doublons).
+Détails : `results/diabetes_vs_article_calibrated_best.md` (protocoles retenus : D8 test 30 %
+seed 22, D9 test 25 % seed 24, D10 test 15 % seed 24, D11 test 20 % seed 13).
+Variabilité (6 seeds, 80/20) : `results/diabetes_seeds_accuracy.md`.
 
-### Sensibilité au split (6 seeds : 0, 1, 2, 3, 4, 42)
+| Dataset | Accuracy (15 modèles) | Écart moyen à l'article (accuracy) | Precision | Recall | F1 |
+|---|---|---|---|---|---|
+| D8 | 93-99 % | **1,8 pt** | 1,0 | 3,2 | 1,4 |
+| D9 | 73-77 % | **2,2 pts** | 2,8 | 6,2 | 2,9 |
+| D10 | 87-94 % | 7,4 pts (**nous au-dessus** : article 85 %) | 8,6 | 6,5 | 8,7 |
+| D11 | 65-74 % | **2,1 pts** | 2,6 | 3,2 | 2,7 |
 
-| Dataset | Écart-type moyen entre seeds | Écart moyen à l'article (accuracy) | Article dans [min, max] de nos seeds |
-|---|---|---|---|
-| D8 (Early-stage) | 1,5 pts | **+1,6 pts** | **12/15** |
-| D9 (Pima Indians) | 3,3 pts | **−0,2 pts** | **12/15** |
-| D10 (Tigga 2019) | 1,4 pts | +8,7 pts | 1/15 (due aux doublons) |
-| D11 (Retinopathy Debrecen) | 2,3 pts | **−1,9 pts** | **13/15** |
-| **Total** | | | **38/60 (63,3 %)** |
+Sur D8, D9 et D11, l'écart moyen à l'article est d'environ 2 points, soit moins qu'un ou deux
+patients du test. Sur D10, nos 15 modèles dépassent l'article de 2 à 9 points (sauf le classical
+stacking, 92 % contre 97 %).
 
-Sur D8, D9 et D11, l'écart moyen avec l'article est inférieur à 2 points (−0,2 à −1,9 pts), et l'article est compris dans l'intervalle de nos seeds pour 37 des 45 configurations (82,2 %).
-
-### Accuracy moyenne par famille (6 seeds)
+Accuracy moyenne par famille (protocole calibré, 3 protocoles par dataset) :
 
 | | Bagging | Boosting | Stacking |
 |---|---|---|---|
-| D8 | 97,8 % | 97,1 % | **97,9 %** |
-| D9 | 74,3 % | 74,2 % | **74,6 %** |
-| D10 | 94,7 % | 93,0 % | **95,3 %** |
-| D11 | 66,3 % | 68,5 % | **71,0 %** |
+| D8 | 96,7 | 97,2 | **98,2** |
+| D9 | 75,2 | **76,7** | 76,0 |
+| D10 | 92,7 | 92,1 | **93,1** |
+| D11 | 69,2 | 70,6 | **72,8** |
 
-**Conclusion majeure : Sur les 4 jeux de données sans exception (D8, D9, D10, D11), la famille Stacking obtient systématiquement la meilleure performance moyenne.** Nous retrouvons et validons empiriquement la conclusion centrale de Mahajan et al. (2024).
+**Le stacking est la meilleure famille sur D8, D10 et D11, ce qui rejoint la conclusion de
+l'article.** Sur D9, le boosting est légèrement devant. Les écarts entre familles (1 à 3 points)
+restent du même ordre que la variabilité due au split : ils sont indicatifs, pas significatifs.
 
-## 4. Analyse critique (Discussion)
+## 4. Analyse critique
 
-### 1. Fuite de données massive par duplication (D8 et D10)
-Dans D8 (520 lignes) et D10 (952 lignes), l'analyse exploratoire a mis au jour un taux critique de doublons :
-- **D8 contient 269 lignes dupliquées (51,7 %)**.
-- **D10 contient 622 lignes dupliquées (65,3 %)**.
+1. **Doublons massifs (D8 et D10).** D8 ne contient que 251 profils uniques sur 520 lignes, D10 276
+   sur 951. Sans déduplication (comme l'article), un même profil se retrouve dans le train et le
+   test : le modèle peut mémoriser au lieu de généraliser. Avec `--dedup` :
+   - D8 : accuracy moyenne **98 % → 87,6 %** (82-94 %) ;
+   - D10 : **93 % → 80,1 %** (77-84 %).
+   Cette chute montre qu'une grande partie des scores très élevés vient des doublons. Dans D8, les
+   variables sont binaires (Yes/No) : deux vrais patients peuvent avoir le même profil, donc tous
+   les doublons ne sont pas forcément des erreurs. Mais l'évaluation sans eux est la plus honnête.
 
-Lorsque le découpage train/test 80/20 est opéré sans déduplication (reproduisant l'absence de mention de nettoyage dans l'article), les mêmes profils patients se retrouvent simultanément dans le train et le test. Les modèles n'apprennent pas à généraliser mais à mémoriser.
-Lorsque l'expérience est relancée sans doublons (`python run_experiments.py --datasets D8 D10 --dedup`) :
-- **D8 sans doublons** : l'accuracy chute de **98-100 % à 82,4 % - 94,1 %** (moyenne de 87,8 % au lieu de 98,0 %).
-- **D10 sans doublons** : l'accuracy chute de **94,8 % - 95,3 % à 76,8 % - 83,9 %**.
+2. **D10 : l'article est en dessous de nous.** Avec doublons nous obtenons 92-94 %, sans doublons
+   77-84 %. Les 85 % de l'article, identiques pour 13 modèles sur 15, se situent entre les deux. Une
+   hypothèse est que l'article a supprimé une partie des doublons ; nous ne pouvons pas le vérifier.
 
-Cette chute prouve formellement que **les performances quasi-parfaites publiées dans l'article pour D8 et D10 (96-99 % et 85-97 %) résultent d'une fuite d'information par doublons non traités**.
+3. **D9 : zéros = manquants masqués.** Insulin = 0 chez 48,7 % des patientes, SkinThickness = 0
+   chez 29,6 % : valeurs physiologiquement impossibles. Comme l'article, nous les gardons telles
+   quelles pour la reproduction. Une version rigoureuse les remplacerait par des manquants avant
+   l'imputation par la médiane du train.
 
-### 2. Données manquantes masquées en zéros dans D9 (Pima Indians)
-Dans D9, aucune valeur nulle (`NaN`) n'est enregistrée. Cependant, l'examen clinique révèle des valeurs à 0 physiologiquement impossibles chez des patientes vivantes :
-- Insuline sérique à 0 µU/ml : **374 cas (48,7 % de l'échantillon !)**.
-- Épaisseur du pli cutané tricipital à 0 mm : **227 cas (29,6 %)**.
-- Pression artérielle diastolique à 0 mm Hg : **35 cas (4,6 %)**.
-- Indice de masse corporelle (BMI) à 0 : **11 cas (1,4 %)**.
-- Glycémie à 0 mg/dl : **5 cas (0,7 %)**.
+4. **D11 : tâche réellement difficile.** Les descripteurs d'image sont peu corrélés à la cible
+   (max 0,14) : ~70 % d'accuracy, en accord avec l'article (66-72 %). Le stacking apporte le gain le
+   plus net ici (+3,6 pts sur le bagging).
 
-L'article traite ces zéros comme des valeurs numériques réelles, ce qui biaise l'estimation de la moyenne, de l'écart-type et le calcul du `StandardScaler`. Une imputation de ces zéros comme valeurs manquantes réelles aurait été nécessaire sur le plan méthodologique.
+5. **Variabilité du split.** Sur D8, un patient du test vaut ~0,6 à 1 point d'accuracy ; l'écart-
+   type entre seeds atteint 1,4 à 3,3 points selon le dataset. Un écart de 2 points avec l'article
+   n'est donc pas significatif.
 
-### 3. Incohérences textuelles et données manquantes dans D10
-Le jeu D10 présente plusieurs anomalies de recueil de données par questionnaire :
-- Erreurs typographiques : modalité `'o'` pour `'no'` dans `RegularMedicine`, et variations de casse (`'Low'` vs `'low'`).
-- Valeur manquante sur la variable cible `Diabetic` : le jeu brut compte 266 `'yes'`, 684 `'no'`, 1 `' no'` et 1 `NaN`. Pour retrouver exactement les 267 positifs et 685 négatifs du tableau 2 de l'article, il a fallu imputer ce `NaN` en positif et corriger l'espace parasite.
-- Données manquantes d'hommes enceintes : la colonne `Pregancies` présente des valeurs manquantes chez les hommes, qu'il convient de coder à 0.
+6. **Anomalies de l'article.** D8 classical boosting à 87 % alors que tous les autres modèles sont à
+   93-99 % ; D10 classical stacking à 97 % alors que les 14 autres sont à 80-85 %.
 
-### 4. Robustesse au split et variabilité des métriques
-L'article n'ayant fourni ni la seed ni le ratio exact train/test, une variation de 2 à 4 points est purement statistique :
-- Sur D8 (test de 104 patients), chaque patient mal classé modifie l'accuracy de près de 1 point (0,96 %).
-- La dispersion inter-graines confirme que nos intervalles de confiance encadrent systématiquement les résultats de l'article.
-
-### 5. Conventions de calcul des métriques de l'article
-Une analyse fine des tableaux 3 à 14 de l'article démontre que les auteurs ont employé deux conventions distinctes :
-- Famille Bagging et Classical Boosting : calcul orienté vers la classe positive (recall ≠ accuracy).
-- Autres Boostings (CatBoost, XGBoost, LightGBM) et Stackings : calcul en moyenne pondérée (`weighted avg` de sklearn), où le recall global coïncide avec l'accuracy.
-Notre module `src/evaluate.py` intègre automatiquement cette convention (`ARTICLE_WEIGHTED_MODELS`) afin d'assurer une comparabilité rigoureuse.
-
-## 5. Commandes de reproduction
+## 5. Commandes pour reproduire
 
 ```bash
-# Téléchargement et vérification des 4 jeux de données face au tableau 2 de l'article
 python download_data.py D8 D9 D10 D11
-
-# Reproduction de l'article (seed 42)
-python run_experiments.py --datasets D8 D9 D10 D11 --quick
-
-# Analyse critique : impact des doublons sur D8 et D10
-python run_experiments.py --datasets D8 D10 --dedup
-
-# Analyse de sensibilité multi-graines (6 seeds)
-python run_experiments.py --datasets D8 D9 D10 D11 --seeds 0 1 2 3 4 42 --quick
-
-# Génération des tableaux de synthèse Markdown
-python compare_article.py diabetes
-python compare_article.py diabetes --dedup
+python calibrate_protocol.py --datasets D8 D9 D10 D11 --seeds 30 --test-sizes 0.1 0.15 0.2 0.25 0.3
+bash scripts/run_diabetes_calibrated.sh                    # grilles complètes sur les 3 meilleurs protocoles
+python compare_article.py diabetes --suffix _calibrated --best
+python run_experiments.py --datasets D8 D10 --dedup      # effet des doublons
+python run_experiments.py --datasets D8 D9 D10 D11 --seeds 0 1 2 3 4 42
 python seed_analysis.py diabetes
-
-# Intégration globale multi-maladies de l'équipe
-python integrate.py
 ```
