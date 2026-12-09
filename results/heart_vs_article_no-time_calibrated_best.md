@@ -31,7 +31,7 @@ Meilleur modèle : D4 nous=LGBM / article=CStack
 
 | | CBag | DT | Dagg | RF | ET | RSub | CBoost | Ada | Cat | XGB | LGBM | Logit | CStack | 2-Lvl | Multi | écart moyen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| D4 | **48** / 56 | **51** / 56 | **49** / 51 | **55** / 51 | **53** / 51 | **55** / 62 | **56** / 75 | **75** / 73 | **72** / 71 | **72** / 73 | **77** / 76 | **74** / 70 | **59** / 99 | **71** / 94 | **77** / 73 | 8.1 pts |
+| D4 | **48** / 56 | **51** / 56 | **49** / 51 | **55** / 51 | **53** / 51 | **55** / 62 | **56** / 75 | **76** / 73 | **72** / 71 | **72** / 73 | **77** / 76 | **74** / 70 | **59** / 99 | **71** / 94 | **77** / 73 | 8.2 pts |
 
 Meilleur modèle : D4 nous=LGBM / article=CStack
 
@@ -47,7 +47,7 @@ Meilleur modèle : D4 nous=CStack / article=CStack
 
 | | CBag | DT | Dagg | RF | ET | RSub | CBoost | Ada | Cat | XGB | LGBM | Logit | CStack | 2-Lvl | Multi | écart moyen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| D4 | **63** / 66 | **63** / 58 | **44** / 54 | **66** / 54 | **68** / 54 | **70** / 65 | **62** / 62 | **68** / 64 | **67** / 60 | **65** / 59 | **62** / 64 | **69** / 55 | **75** / 61 | **65** / 64 | **70** / 76 | 6.9 pts |
+| D4 | **63** / 66 | **63** / 58 | **44** / 54 | **66** / 54 | **68** / 54 | **70** / 65 | **62** / 62 | **69** / 64 | **67** / 60 | **65** / 59 | **62** / 64 | **69** / 55 | **75** / 61 | **65** / 64 | **70** / 76 | 7.0 pts |
 
 Meilleur modèle : D4 nous=CStack / article=Multi
 
@@ -55,6 +55,6 @@ Meilleur modèle : D4 nous=CStack / article=Multi
 
 | accuracy | precision | recall | f1 | auc | auprc |
 |---|---|---|---|---|---|
-| 5.6 pts | 7.3 pts | 7.9 pts | 8.1 pts | 6.7 pts | 6.9 pts |
+| 5.6 pts | 7.3 pts | 7.9 pts | 8.2 pts | 6.7 pts | 7.0 pts |
 
 Cases d'accuracy à ±3 points de l'article : 40 %
