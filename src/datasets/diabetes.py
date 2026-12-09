@@ -22,6 +22,8 @@ def _transform_d9(df: pd.DataFrame) -> pd.DataFrame:
 def _transform_d10(df: pd.DataFrame) -> pd.DataFrame:
     # Nettoyage des fautes de frappe, espaces et valeurs manquantes dans les chaînes
     df = df.copy()
+    # 1 ligne a une cible manquante : on la retire (on n'invente pas un diagnostic).
+    df = df[df["Diabetic"].notna()].copy()
     for col in df.select_dtypes(include=["object"]).columns:
         df[col] = df[col].astype(str).str.strip()
 
@@ -41,10 +43,9 @@ def _transform_d10(df: pd.DataFrame) -> pd.DataFrame:
     if "Pregancies" in df.columns:
         df["Pregancies"] = df["Pregancies"].fillna(0)
 
-    # Cible 'Diabetic' : 'yes' (266) + 'no' (684) + ' no' (1) + NaN (1).
-    # L'article a 267 positifs et 685 négatifs (total 952).
-    # ' no' -> 'no' (685), NaN -> 'yes' (267).
-    df["Diabetic"] = df["Diabetic"].fillna("yes").astype(str).str.strip().str.lower()
+    # Cible 'Diabetic' : 'yes' (266) + 'no' (684) + ' no' (1) + NaN (1, retirée).
+    # Résultat 951 lignes 266/685 ; l'article annonce 952 (267/685).
+    df["Diabetic"] = df["Diabetic"].astype(str).str.strip().str.lower()
     df["Diabetic"] = (df["Diabetic"] == "yes").astype(int)
     return df
 
