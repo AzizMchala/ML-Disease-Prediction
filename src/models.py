@@ -106,10 +106,13 @@ class LogitBoostClassifier(ClassifierMixin, BaseEstimator):
 # Fabrique des 15 modèles                                                      #
 # --------------------------------------------------------------------------- #
 def _ada():
+    # Arbre de base explicite pour pouvoir régler sa profondeur : des souches (profondeur 1)
+    # suffisent en binaire mais sont trop faibles en multiclasse (D15-D16).
+    base = DecisionTreeClassifier(max_depth=1, random_state=SEED)
     try:
-        return AdaBoostClassifier(algorithm="SAMME", random_state=SEED)
+        return AdaBoostClassifier(estimator=base, algorithm="SAMME", random_state=SEED)
     except TypeError:
-        return AdaBoostClassifier(random_state=SEED)
+        return AdaBoostClassifier(estimator=base, random_state=SEED)
 
 
 def _dt():
@@ -201,7 +204,8 @@ _REGISTRY = {
         {"n_estimators": [100]}),
     "adaboost": (
         _ada,
-        {"n_estimators": [50, 100, 200], "learning_rate": [0.1, 0.5, 1.0]},
+        {"n_estimators": [50, 100, 200], "learning_rate": [0.1, 0.5, 1.0],
+         "estimator__max_depth": [1, 2, 3]},
         {"n_estimators": [100]}),
     "catboost": (
         _catboost,
