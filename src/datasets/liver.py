@@ -17,8 +17,12 @@ def _d5(df):
 
 
 def _d6(df):
-    # ILPD : Dataset = 1 (malade du foie, 416) / 2 (non malade, 167) -> 1 = malade, 0 = sain.
-    df["Dataset"] = (df["Dataset"] == 1).astype(int)
+    # ILPD : Dataset = 1 (malade du foie, 416) / 2 (non malade, 167).
+    # L'article (tableau 2 : « 167/416 ») prend la classe 167 comme positive : ses precision /
+    # recall de la famille bagging (0,35 / 0,20) correspondent à la classe « non malade » et pas
+    # à la classe « malade » (0,75 / 0,85 chez nous). On suit sa convention pour comparer :
+    # 1 = non malade (167), 0 = malade (416). Accuracy et AUC n'en dépendent pas.
+    df["Dataset"] = (df["Dataset"] == 2).astype(int)
     return df
 
 
@@ -46,9 +50,8 @@ DATASETS = {
         "url": "https://archive.ics.uci.edu/dataset/225/ilpd+indian+liver+patient+dataset",
         "files": ["D6.csv", "indian_liver_patient.csv"],
         "target": "Dataset",
-        # Le fichier contient 416 malades / 167 sains. L'article écrit "167/416" : s'il
-        # inverse l'ordre, noter dans le rapport quelle classe il appelle positive.
-        "expected": (583, 416, 167),
+        # 416 malades / 167 sains ; positif = « non malade » comme l'article (voir _d6)
+        "expected": (583, 167, 416),
         # 10 variables : Age, Gender (texte), Total_Bilirubin, Direct_Bilirubin,
         # Alkaline_Phosphotase, Alamine_Aminotransferase, Aspartate_Aminotransferase,
         # Total_Protiens, Albumin, Albumin_and_Globulin_Ratio (4 manquants)

@@ -13,7 +13,7 @@ import argparse
 import pandas as pd
 
 from src import config
-from src.evaluate import add_article_comparison
+from src.evaluate import add_article_comparison, choose_protocol
 
 SHORT = {"classical_bagging": "CBag", "decision_tree": "DT", "dagging": "Dagg",
          "random_forest": "RF", "extra_trees": "ET", "random_subspace": "RSub",
@@ -35,12 +35,7 @@ def main():
     suffix = ("_dedup" if a.dedup else "") + a.suffix
     res = add_article_comparison(pd.read_csv(config.RESULTS_DIR / f"{a.disease}_results{suffix}.csv"))
     if a.best:
-        fit = ["accuracy", "precision", "recall", "f1"]
-        res["_gap"] = res[[f"delta_{m}" for m in fit]].abs().mean(axis=1)
-        score = res.groupby(["dataset", "test_size", "seed"]).agg(
-            gap=("_gap", "mean"), n=("_gap", "size")).reset_index()
-        score = score[score["n"] == score["n"].max()]  # protocoles complets (15 modèles)
-        chosen = score.sort_values("gap").groupby("dataset").head(1).sort_values("dataset")
+        chosen = choose_protocol(res)
         res = res.merge(chosen[["dataset", "test_size", "seed"]], on=["dataset", "test_size", "seed"])
         title = "protocole calibré : " + ", ".join(
             f"{r.dataset} test={r.test_size:.0%} seed={r.seed}" for r in chosen.itertuples())

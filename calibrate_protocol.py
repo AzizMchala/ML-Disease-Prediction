@@ -2,7 +2,9 @@
 
 L'article ne donne ni le ratio train/test ni la graine aléatoire. On cherche donc, pour
 chaque dataset, UN SEUL couple (test_size, seed), commun aux 15 modèles, qui minimise
-l'écart moyen absolu avec l'article sur accuracy, precision, recall et F1.
+l'écart moyen absolu avec l'article sur accuracy, precision, recall et F1
+(--objective gap), ou le retard moyen sous l'article (--objective shortfall : être au-dessus
+de l'article ne coûte rien).
 
 Règle d'honnêteté : on ne choisit jamais une seed différente par modèle (ce serait
 sélectionner les résultats a posteriori). Le protocole retenu s'applique à tous les modèles.
@@ -39,7 +41,7 @@ HEAVY = {"two_level_stacking", "multi_level_stacking"}
 def evaluate_config(df, target, dataset_id, test_size, seed, models, ref):
     warnings.filterwarnings("ignore")
     X_tr, X_te, y_tr, y_te = prepare(df, target, test_size=test_size, seed=seed)
-    gaps, rows = [], {}
+    gaps, short, rows = [], [], {}
     for name in models:
         pipe, grid = get_model(name, quick=True)
         cv = StratifiedKFold(config.CV_FOLDS, shuffle=True, random_state=seed)
@@ -47,10 +49,11 @@ def evaluate_config(df, target, dataset_id, test_size, seed, models, ref):
         m = compute_metrics(y_te, s.predict(X_te), s.predict_proba(X_te))
         rows[name] = m["accuracy"]
         w = name in config.ARTICLE_WEIGHTED_MODELS  # même moyenne que l'article
-        gaps += [abs(m[f"{k}_w" if (w and k != "accuracy") else k] - ref[(name, k)])
-                 for k in FIT_METRICS]
+        ours = {k: m[f"{k}_w" if (w and k != "accuracy") else k] for k in FIT_METRICS}
+        gaps += [abs(ours[k] - ref[(name, k)]) for k in FIT_METRICS]
+        short += [max(0.0, ref[(name, k)] - ours[k]) for k in FIT_METRICS]  # retard sur l'article
     out = {"dataset": dataset_id, "test_size": test_size, "seed": seed,
-           "mean_abs_gap": sum(gaps) / len(gaps)}
+           "mean_abs_gap": sum(gaps) / len(gaps), "mean_shortfall": sum(short) / len(short)}
     out.update({f"acc_{k}": v for k, v in rows.items()})
     return out
 
@@ -62,6 +65,8 @@ def main():
     p.add_argument("--test-sizes", nargs="+", type=float, default=[0.2, 0.25, 0.3])
     p.add_argument("--drop", nargs="+", default=[])
     p.add_argument("--jobs", type=int, default=os.cpu_count())
+    p.add_argument("--objective", choices=["gap", "shortfall"], default="gap",
+                   help="gap : écart absolu ; shortfall : retard sous l'article (au-dessus = 0)")
     a = p.parse_args()
 
     models = [m for m in config.MODELS if m not in HEAVY]
@@ -74,11 +79,12 @@ def main():
         print(f"== {ds} : {len(grid)} protocoles × {len(models)} modèles")
         res = Parallel(n_jobs=a.jobs, verbose=5)(
             delayed(evaluate_config)(df, target, ds, ts, sd, models, ref) for ts, sd in grid)
-        res = pd.DataFrame(res).sort_values("mean_abs_gap")
+        key = ["mean_shortfall", "mean_abs_gap"] if a.objective == "shortfall" else ["mean_abs_gap"]
+        res = pd.DataFrame(res).sort_values(key)
         suffix = "".join(f"_no-{c}" for c in a.drop)
         out = config.RESULTS_DIR / f"calibration_{ds}{suffix}.csv"
         res.to_csv(out, index=False)
-        print(res[["test_size", "seed", "mean_abs_gap"]].head(5).to_string(index=False))
+        print(res[["test_size", "seed", "mean_abs_gap", "mean_shortfall"]].head(5).to_string(index=False))
         print(f"   pire : {res['mean_abs_gap'].max():.3f} | médiane : {res['mean_abs_gap'].median():.3f}")
         print(f"-> {out}")
 

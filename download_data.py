@@ -36,6 +36,20 @@ DIRECT_SOURCES = {
         "type": "arff_zip",
         "zip_member": "messidor_features.arff",
     },
+    # Foie : fichiers UCI sans en-tête (noms de colonnes dans convert_liver_raw.py)
+    "D5": {
+        "url": "https://archive.ics.uci.edu/ml/machine-learning-databases/liver-disorders/bupa.data",
+        "type": "headerless", "columns": "D5_COLS",
+    },
+    "D6": {
+        "url": "https://archive.ics.uci.edu/static/public/225/ilpd+indian+liver+patient+dataset.zip",
+        "type": "headerless", "columns": "D6_COLS",
+        "zip_member": "Indian Liver Patient Dataset (ILPD).csv",
+    },
+    "D7": {  # fichier Kaggle en Windows-1252, réécrit en UTF-8
+        "url": "https://www.kaggle.com/api/v1/datasets/download/fedesoriano/covid19-effect-on-liver-cancer-prediction-dataset",
+        "type": "zip_csv_cp1252", "zip_member": "covid-liver.csv",
+    },
     # Peau : un seul fichier de l'archive Kaggle (les images ne sont pas nécessaires)
     "D15": {
         "url": "https://www.kaggle.com/api/v1/datasets/download/kmader/skin-cancer-mnist-ham10000/HAM10000_metadata.csv",
@@ -78,6 +92,18 @@ def download(dataset_id: str):
             out.write_bytes(z.read(ds_info["zip_member"]))
         elif ds_info["type"] == "csv":
             out.write_bytes(raw_data)
+        elif ds_info["type"] == "headerless":
+            if "zip_member" in ds_info:
+                raw_data = zipfile.ZipFile(io.BytesIO(raw_data)).read(ds_info["zip_member"])
+            cols = {"D5_COLS": ["mcv", "alkphos", "sgpt", "sgot", "gammagt", "drinks", "selector"],
+                    "D6_COLS": ["Age", "Gender", "Total_Bilirubin", "Direct_Bilirubin",
+                                "Alkaline_Phosphotase", "Alamine_Aminotransferase",
+                                "Aspartate_Aminotransferase", "Total_Protiens", "Albumin",
+                                "Albumin_and_Globulin_Ratio", "Dataset"]}[ds_info["columns"]]
+            pd.read_csv(io.BytesIO(raw_data), header=None, names=cols).to_csv(out, index=False)
+        elif ds_info["type"] == "zip_csv_cp1252":
+            raw_data = zipfile.ZipFile(io.BytesIO(raw_data)).read(ds_info["zip_member"])
+            out.write_text(raw_data.decode("cp1252"), encoding="utf-8")
         elif ds_info["type"] == "csv_maybe_zip":
             if raw_data[:2] == b"PK":
                 z = zipfile.ZipFile(io.BytesIO(raw_data))

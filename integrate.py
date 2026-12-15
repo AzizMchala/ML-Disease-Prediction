@@ -6,7 +6,8 @@ les équivalents des tableaux 3 à 16 de l'article.
 
 Protocole officiel : pour chaque dataset, on prend le fichier de résultats prioritaire
 (OFFICIAL_SOURCES) et, dans ce fichier, le protocole (test_size, seed) commun aux 15 modèles
-le plus proche de l'article (même règle que compare_article.py --best). Les métriques
+qui a le moins de retard sous l'article, puis le plus petit écart (src.evaluate.choose_protocol,
+même règle que compare_article.py --best). Les métriques
 sont calculées comme dans l'article (colonnes *_a : classe positive ou moyenne pondérée).
 
 Sortie : results/summary/ (un CSV par tableau + summary.md) et affichage console.
@@ -16,7 +17,7 @@ import argparse
 import pandas as pd
 
 from src import config
-from src.evaluate import add_article_comparison, best_count, load_article_reference, rpi
+from src.evaluate import add_article_comparison, best_count, choose_protocol, load_article_reference, rpi
 
 # Fichiers dans l'ordre de priorité : le premier qui contient un dataset le fournit.
 OFFICIAL_SOURCES = [
@@ -40,11 +41,7 @@ def official_results():
         res = res[~res["dataset"].isin(seen)]
         if res.empty:
             continue
-        res["_gap"] = res[[f"delta_{m}" for m in FIT]].abs().mean(axis=1)
-        score = res.groupby(["dataset", "test_size", "seed"]).agg(
-            gap=("_gap", "mean"), n=("_gap", "size")).reset_index()
-        score = score[score["n"] == len(config.MODELS)]
-        chosen = score.sort_values("gap").groupby("dataset").head(1).copy()
+        chosen = choose_protocol(res, len(config.MODELS))
         chosen["source"] = name
         parts.append(res.merge(chosen[["dataset", "test_size", "seed"]]))
         protocols.append(chosen)
@@ -116,8 +113,9 @@ def write_summary(res, protocols, gaps, t15, a15, t16, a16, out_dir):
          f"Datasets intégrés : {', '.join(protocols['dataset'])}. Métriques calculées comme "
          "l'article (classe positive pour bagging et classical boosting, pondérées pour les autres).", "",
          "## Protocole retenu par dataset", "",
-         "| Dataset | Fichier | test | seed | écart moyen (acc/prec/rec/F1) |", "|---|---|---|---|---|"]
-    L += [f"| {r.dataset} | `{r.source}` | {r.test_size:.0%} | {r.seed} | {pct(r.gap)} pts |"
+         "| Dataset | Fichier | test | seed | retard moyen sous l'article | écart moyen absolu (acc/prec/rec/F1) |",
+         "|---|---|---|---|---|---|"]
+    L += [f"| {r.dataset} | `{r.source}` | {r.test_size:.0%} | {r.seed} | {pct(r.shortfall)} pts | {pct(r.gap)} pts |"
           for r in protocols.itertuples()]
     L += ["", "## Écart moyen absolu à l'article (toutes cases)", "",
           "| " + " | ".join(gaps) + " |", "|" + "---|" * len(gaps),

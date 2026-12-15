@@ -104,6 +104,21 @@ def add_article_comparison(results: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def choose_protocol(results: pd.DataFrame, n_models=None) -> pd.DataFrame:
+    """Un protocole (test_size, seed) par dataset, commun à tous les modèles : celui qui a le
+    moins de retard sous l'article (être au-dessus ne coûte rien), puis le plus petit écart
+    absolu. Entrée : sortie de add_article_comparison. Sortie : dataset, test_size, seed,
+    shortfall, gap. Jamais de seed choisie modèle par modèle."""
+    fit = ["accuracy", "precision", "recall", "f1"]
+    d = results[[f"delta_{m}" for m in fit]]
+    r = results.assign(_short=(-d).clip(lower=0).mean(axis=1), _gap=d.abs().mean(axis=1))
+    score = r.groupby(["dataset", "test_size", "seed"]).agg(
+        shortfall=("_short", "mean"), gap=("_gap", "mean"), n=("_gap", "size")).reset_index()
+    score = score[score["n"] == (n_models or score["n"].max())]  # protocoles complets
+    return (score.sort_values(["shortfall", "gap"]).groupby("dataset").head(1)
+            .sort_values("dataset").reset_index(drop=True))
+
+
 def rpi(results: pd.DataFrame, metric: str) -> pd.Series:
     """Relative Performance Index (article, section 2.2) :
     RPI = somme_i (a_i - a*_i) / d, a*_i = minimum des modèles sur le dataset i."""

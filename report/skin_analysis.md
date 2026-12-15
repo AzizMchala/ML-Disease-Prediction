@@ -1,13 +1,14 @@
 # Maladies de la peau (D15-D16) : Data Understanding, résultats et analyse critique
 
-Responsables : Khalil et Elyesse ; préparation des données, expériences et analyse : Aziz
-(intégration). Section destinée aux parties « Description des données » et « Résultats et
+Responsables : Khalil et Elyesse (EDA détaillée, ablations de D15, calibrage de D16) ;
+reproduction du 100 % de D15, grilles complètes et intégration : Aziz. Section destinée aux parties « Description des données » et « Résultats et
 discussion » du rapport.
 
 ## 1. Données (CRISP-DM phase 2)
 
 Préparation : `src/datasets/skin.py`. Notebooks EDA exécutés : `notebooks/skin/01_eda_D15.ipynb`,
-`notebooks/skin/02_eda_D16.ipynb` (générés par `scripts/make_skin_notebooks.py`).
+`notebooks/skin/02_eda_D16.ipynb` (générés par `scripts/make_skin_notebooks.py`). EDA détaillée
+d'Elyesse (lésions multi-images, tests ANOVA) : `notebooks/skin/elyesse/`.
 
 | | Dataset | Lignes | Classes | Variables | Constat EDA principal |
 |---|---|---|---|---|---|
@@ -81,6 +82,24 @@ classical stacking 97,3 %.
 
 5. **Multiclasse.** L'article ne précise pas la moyenne utilisée pour ces datasets multiclasses ;
    nous utilisons la moyenne pondérée, la seule compatible avec ses chiffres de D15.
+
+### Ablation des fuites de D15 (travail d'Elyesse)
+
+Expériences d'Elyesse (seed 42, grilles rapides, 14 modèles), fichiers dans
+`results/skin_ablation_elyesse/`. Dans sa version, `image_id` est encodé par ordre alphabétique
+(identifiant aléatoire, pas l'ordre du fichier), d'où 77 % et pas 100 % au départ.
+
+| Variables conservées | Accuracy moyenne | Lecture |
+|---|---|---|
+| 6 colonnes (`lesion_id`, `image_id`, `dx_type`, `age`, `sex`, `localization`) | 77,1 % | `image_id` aléatoire = bruit |
+| sans `image_id` | 80,9 % (max 88,1 %) | `lesion_id` exposé : 44,9 % des images partagent une lésion avec une autre image |
+| sans `image_id`, `lesion_id` | 71,6 % | il ne reste que la fuite `dx_type` |
+| `age`, `sex`, `localization` seuls | 70,0 % | à peine au-dessus de la classe majoritaire (67 %) |
+| idem + déduplication (1 040 profils) | 25,8 % | profils identiques avec des diagnostics différents |
+
+Les deux analyses concordent : seule une variable qui suit l'ordre du fichier (notre `row_id`)
+explique les 100 % de l'article ; sans fuite, les métadonnées ne dépassent pas ~72 %. Une
+évaluation correcte demanderait un découpage par lésion (`GroupKFold` sur `lesion_id`) et les images.
 
 ## 5. Commandes pour reproduire
 
