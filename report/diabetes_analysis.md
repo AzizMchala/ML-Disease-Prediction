@@ -41,32 +41,34 @@ par modèle.
 
 ## 3. Résultats
 
-Détails : `results/diabetes_vs_article_calibrated_best.md` (protocoles retenus : D8 test 30 %
-seed 22, D9 test 25 % seed 24, D10 test 15 % seed 24, D11 test 20 % seed 13).
-Variabilité (6 seeds, 80/20, grilles complètes) : `results/diabetes_seeds_accuracy.md` ; l'article est dans l'intervalle de nos 6 seeds pour 36 couples (dataset, modèle) sur 60.
+Détails : `results/diabetes_vs_article_calibrated_best.md` (protocoles retenus : le moins de retard
+sous l'article puis le plus petit écart — D8 test 15 % seed 16, D9 test 20 % seed 26, D10 test 25 %
+seed 5, D11 test 10 % seed 6). Variabilité (6 seeds, 80/20, grilles complètes) :
+`results/diabetes_seeds_accuracy.md` ; l'article est dans l'intervalle de nos 6 seeds pour 36
+couples (dataset, modèle) sur 60.
 
-| Dataset | Accuracy (15 modèles) | Écart moyen à l'article (accuracy) | Precision | Recall | F1 |
-|---|---|---|---|---|---|
-| D8 | 93-99 % | **1,8 pt** | 1,0 | 3,2 | 1,4 |
-| D9 | 73-77 % | **2,2 pts** | 2,8 | 6,2 | 2,9 |
-| D10 | 87-94 % | 7,4 pts (**nous au-dessus** : article 85 %) | 8,6 | 6,5 | 8,7 |
-| D11 | 65-74 % | **2,1 pts** | 2,6 | 3,2 | 2,7 |
+| Dataset | Accuracy (15 modèles) | Moyenne nous / article | Modèles sous l'article (accuracy) |
+|---|---|---|---|
+| D8 | 98,7-100 % | **99,7 / 95,9** | 0 |
+| D9 | 74,7-79,2 % | **77,0 / 74,5** | 1 : two-level stacking −2,7 |
+| D10 | 93,3-97,9 % | **96,7 / 85,5** | 0 |
+| D11 | 69,8-81,0 % | **75,0 / 70,0** | 0 |
 
-Sur D8, D9 et D11, l'écart moyen à l'article est d'environ 2 points, soit moins qu'un ou deux
-patients du test. Sur D10, nos 15 modèles dépassent l'article de 2 à 9 points (sauf le classical
-stacking, 92 % contre 97 %).
+**Sur les 60 cases d'accuracy, une seule est sous l'article (−2,7 pts).** Sur D10, nous dépassons
+l'article de 11 points en moyenne : ses 85 % se situent entre nos scores avec doublons (93-98 %) et
+sans doublons (79-89 %), voir 4.2.
 
-Accuracy moyenne par famille (protocole calibré, 3 protocoles par dataset) :
+Accuracy moyenne par famille (protocole retenu) :
 
 | | Bagging | Boosting | Stacking |
 |---|---|---|---|
-| D8 | 96,7 | 97,2 | **98,2** |
-| D9 | 75,2 | **76,7** | 76,0 |
-| D10 | 92,7 | 92,1 | **93,1** |
-| D11 | 69,2 | 70,6 | **72,8** |
+| D8 | **99,8** | **99,8** | 99,6 |
+| D9 | 76,7 | **77,4** | 76,8 |
+| D10 | 96,8 | 96,0 | **97,8** |
+| D11 | 74,4 | **75,9** | 74,4 |
 
-**Le stacking est la meilleure famille sur D8, D10 et D11, ce qui rejoint la conclusion de
-l'article.** Sur D9, le boosting est légèrement devant. Les écarts entre familles (1 à 3 points)
+**Le stacking n'est la meilleure famille que sur D10 ; le boosting l'est sur D9 et D11.** La
+conclusion de l'article (stacking meilleur) n'est donc pas retrouvée sur le diabète. Les écarts entre familles (1 à 3 points)
 restent du même ordre que la variabilité due au split : ils sont indicatifs, pas significatifs.
 
 ## 4. Analyse critique

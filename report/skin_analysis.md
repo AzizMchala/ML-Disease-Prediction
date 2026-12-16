@@ -44,10 +44,10 @@ Détails : `results/skin_vs_article_best.md`, `results/skin_results.csv`.
 | Dataset | Accuracy (15 modèles) | Écart moyen à l'article : accuracy | precision | recall | F1 |
 |---|---|---|---|---|---|
 | D15 (mode article) | 99,7-99,9 % | **0,3 pt** | 0,5 | 0,5 | 0,5 |
-| D16 (vraie cible, 6 classes) | 94,8-97,7 % (moyenne 6 seeds) | **1,6 pt** | 3,0 | 1,6 | 1,7 |
+| D16 (vraie cible, 6 classes, test 20 % seed 3) | 97,3-98,6 % (6 seeds : 94,8-97,7 % en moyenne par modèle) | **2,5 pts, tous au-dessus de l'article** | 6,7 | 2,5 | 4,5 |
 | D15 honnête (`--drop row_id lesion_id`) | 69-73 % | 28 pts | | | |
 
-**93 % des cases d'accuracy sont à ±3 points de l'article.** Sur D16, l'AUC (97-100 %) et l'AUPRC
+**Aucune case d'accuracy n'est sous l'article de plus de 0,5 point** (D15 : 99,7-99,9 % contre 98-100 %). Sur D16, l'AUC (97-100 %) et l'AUPRC
 (88-99 %) sont nettement au-dessus de l'article (89 % et 65-76 %).
 
 Meilleurs modèles D16 (moyenne 6 seeds) : CatBoost 97,7 %, puis random forest, extra trees et

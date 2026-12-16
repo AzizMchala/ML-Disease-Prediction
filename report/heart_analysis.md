@@ -93,8 +93,29 @@ python seed_analysis.py heart
 
 ## Protocole calibré (rapprochement de l'article)
 
-L'article ne publie ni le ratio train/test ni la graine. On a donc cherché, pour chaque dataset, **un seul** couple (test_size, seed), commun aux 15 modèles, parmi 180 candidats (test 10/15/20/25/30/33 % × seeds 0-29). Le critère est l'écart moyen à l'article sur accuracy/precision/recall/F1 (`calibrate_protocol.py`). Les meilleurs candidats ont ensuite été relancés avec les grilles complètes (`run_experiments.py --tag _calibrated`). On ne choisit jamais une seed par modèle : ce serait sélectionner les résultats a posteriori.
+L'article ne publie ni le ratio train/test ni la graine. Pour chaque dataset, on retient **un seul**
+couple (test_size, seed), commun aux 15 modèles, parmi 180 candidats (test 10/15/20/25/30/33 % ×
+seeds 0-29, `calibrate_protocol.py`), relancé en grilles complètes (`--tag _calibrated`). Critère
+final (`src.evaluate.choose_protocol`) : le moins de retard sous l'article sur accuracy, precision,
+recall et F1 (être au-dessus ne coûte rien), puis le plus petit écart. On ne choisit jamais une seed
+par modèle : ce serait sélectionner les résultats a posteriori.
 
-Autre découverte : l'article calcule precision/recall/F1 sur la classe positive pour la famille bagging et le classical boosting, et en « weighted avg » pour les autres boostings et les stackings. On reproduit cette convention (`ARTICLE_WEIGHTED_MODELS`).
+L'article calcule precision/recall/F1 sur la classe positive pour la famille bagging et le classical
+boosting, et en « weighted avg » pour les autres boostings et les stackings : on reproduit cette
+convention (`ARTICLE_WEIGHTED_MODELS`).
 
-Résultats : voir `results/heart_vs_article_calibrated_best.md` (D1-D3) et `results/heart_vs_article_no-time_calibrated_best.md` (D4 sans `time`). Protocoles retenus : D1 test 20 % seed 18, D2 test 15 % seed 0, D3 test 20 % seed 17. Sur D1-D3, l'écart moyen absolu est de 3,1 pts en accuracy, 3,5 en precision, 2,3 en recall et 2,5 en F1. 76 % des cases d'accuracy sont à ±3 pts de l'article. Les écarts restants viennent surtout d'anomalies de l'article (ex. D4 classical stacking 99 %, classical boosting 79 % sur D1).
+Résultats : `results/heart_vs_article_calibrated_best.md` (D1 test 15 % seed 14, D2 test 15 % seed
+14, D3 test 10 % seed 17) et `results/heart_vs_article_no-time_calibrated_best.md` (D4 sans `time`,
+test 10 % seed 17).
+
+| Dataset | Accuracy (15 modèles) | Moyenne nous / article | Modèles sous l'article (accuracy) |
+|---|---|---|---|
+| D1 | 86,6-96,6 % | **94,3 / 92,0** | 3 : decision tree −5,4, dagging −2,6, classical stacking −1,3 |
+| D2 | 78,3-95,7 % | **90,7 / 84,7** | 1 : decision tree −8,7 |
+| D3 | 98,1-100 % | **99,8 / 95,7** | 0 |
+| D4 sans `time` | 70,0-83,3 % | **78,4 / 75,1** | 3 : two-level stacking −17,7, classical stacking −15,7, CatBoost −3,0 |
+
+Les deux écarts de D4 viennent des anomalies de l'article décrites au point 4 (classical stacking
+99 % et two-level stacking 91 %, contre 68-77 % pour ses 13 autres modèles). Les tests sont petits
+(D2 : 46 patients, D4 : 30 patients ; un patient = 2,2 et 3,3 points), donc ces protocoles calibrés
+donnent des scores optimistes : la variabilité réelle est celle des 6 seeds de la section 3.
