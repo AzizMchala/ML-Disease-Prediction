@@ -175,12 +175,12 @@ _REGISTRY = {
         {"n_estimators": [50]}),
     "decision_tree": (
         _dt,
-        {"criterion": ["gini", "entropy"], "max_depth": [None, 3, 5, 10],
-         "min_samples_split": [2, 5, 10]},
+        {"criterion": ["gini", "entropy"], "max_depth": [None, 3, 5, 7, 10],
+         "min_samples_split": [2, 5, 10], "min_samples_leaf": [1, 2, 4]},
         {"max_depth": [None, 5]}),
     "dagging": (
         lambda: DaggingClassifier(estimator=_dt(), random_state=SEED),
-        {"n_estimators": [3, 5, 10]},
+        {"n_estimators": [3, 5, 10], "estimator__max_depth": [None, 3, 5, 10]},
         {"n_estimators": [5]}),
     "random_forest": (
         lambda: RandomForestClassifier(random_state=SEED),
