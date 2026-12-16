@@ -41,32 +41,54 @@ pre code { background: none; padding: 0; }
 img { display: block; max-width: 100%; margin: 8pt auto; page-break-inside: avoid; }
 img[src*="fig5"] { max-height: 225mm; }
 hr { border: none; border-top: 1px solid #d9d9d9; margin: 12pt 0; }
-.cover { height: 250mm; display: flex; flex-direction: column; justify-content: center;
+@page cover { size: A4; margin: 0; }
+.cover { page: cover; position: relative; width: 210mm; height: 297mm; overflow: hidden;
          page-break-after: always; }
-.cover .kicker { font-size: 10pt; letter-spacing: 2px; text-transform: uppercase; color: #257de0; }
-.cover h1 { font-size: 26pt; margin: 10pt 0 14pt; }
-.cover .sub { font-size: 12pt; color: #444; margin-bottom: 30pt; }
-.cover table { width: auto; font-size: 10pt; }
+.cover img.bg { position: absolute; left: 0; top: 0; width: 210mm; height: 297mm; margin: 0;
+                max-width: none; }
+.cover .band { position: absolute; left: 14mm; right: 8mm; top: 80.5mm; height: 22mm;
+               display: flex; flex-direction: column; justify-content: center;
+               color: #fff; transform: rotate(0.55deg); }
+.cover .band .kicker { font-size: 8.5pt; letter-spacing: 2.5px; text-transform: uppercase;
+                       opacity: .85; }
+.cover .band h1 { font-size: 17pt; margin: 2pt 0 0; color: #fff; line-height: 1.15; }
+.cover .body { position: absolute; left: 72mm; right: 14mm; top: 116mm; color: #1f1f1f; }
+.cover .body .sub { font-size: 10.5pt; color: #333; text-align: left; margin: 0 0 9mm; }
+.cover .body h3 { font-size: 9pt; letter-spacing: 1.5px; text-transform: uppercase; color: #8e1b14;
+                  margin: 0 0 2mm; }
+.cover .body table { width: 100%; font-size: 9.5pt; margin: 0 0 8mm; background: rgba(255,255,255,.75); }
+.cover .body th { background: #f3e3e1; }
+.cover .body .meta { font-size: 9.5pt; line-height: 1.7; }
 .toc ol { line-height: 1.9; font-size: 11pt; }
 """
 
 COVER = """
 <div class="cover">
-  <div class="kicker">Projet Machine Learning · Apprentissage par ensemble</div>
-  <h1>Prédiction de maladies par apprentissage d'ensemble</h1>
-  <div class="sub">Reproduction et analyse critique de Mahajan et al. (2024),
-  <i>A comparative evaluation of machine learning ensemble approaches for disease prediction
-  using multiple datasets</i>, Health and Technology 14, 597-613.</div>
-  <table>
-    <tr><th>Membre</th><th>Partie</th><th>Datasets</th></tr>
-    <tr><td>Aziz Mchala</td><td>Maladies cardiaques, intégration</td><td>D1-D4</td></tr>
-    <tr><td>Fedi</td><td>Maladies du foie</td><td>D5-D7</td></tr>
-    <tr><td>Omar Jebali</td><td>Diabète</td><td>D8-D11</td></tr>
-    <tr><td>Rami Aggoun</td><td>Maladie rénale chronique</td><td>D12-D14</td></tr>
-    <tr><td>Khalil, Elyesse</td><td>Maladies de la peau</td><td>D15-D16</td></tr>
-  </table>
-  <p style="margin-top:24pt;color:#666">Code et résultats : github.com/AzizMchala/ML-Disease-Prediction (branche main)<br>
-  Méthodologie : CRISP-DM</p>
+  <img class="bg" src="assets/esprit_cover.jpg" alt="">
+  <div class="band">
+    <div class="kicker">Rapport de projet · Machine Learning</div>
+    <h1>Prédiction de maladies par apprentissage d'ensemble</h1>
+  </div>
+  <div class="body">
+    <p class="sub">Projet 2 : Apprentissage par ensemble (Ensemble Learning), classification.<br>
+    Reproduction et analyse critique de Mahajan et al. (2024), <i>A comparative evaluation of
+    machine learning ensemble approaches for disease prediction using multiple datasets</i>,
+    Health and Technology 14, 597-613.</p>
+    <h3>Réalisé par</h3>
+    <table>
+      <tr><th>Membre</th><th>Partie</th><th>Datasets</th></tr>
+      <tr><td>Aziz Mchala</td><td>Maladies cardiaques, intégration</td><td>D1-D4</td></tr>
+      <tr><td>Fedi</td><td>Maladies du foie</td><td>D5-D7</td></tr>
+      <tr><td>Omar Jebali</td><td>Diabète</td><td>D8-D11</td></tr>
+      <tr><td>Rami Aggoun</td><td>Maladie rénale chronique</td><td>D12-D14</td></tr>
+      <tr><td>Khalil, Elyesse</td><td>Maladies de la peau (binôme)</td><td>D15-D16</td></tr>
+    </table>
+    <h3>Encadré par</h3>
+    <div class="meta">Mme Rym Ben Smida</div>
+    <div class="meta" style="margin-top:6mm">Méthodologie : CRISP-DM<br>
+    Code : github.com/AzizMchala/ML-Disease-Prediction (branche main)<br>
+    Année universitaire 2026-2027</div>
+  </div>
 </div>
 <div class="toc" style="page-break-after: always">
   <h2>Sommaire</h2>
