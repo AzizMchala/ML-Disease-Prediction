@@ -241,7 +241,8 @@ scripts/                 commandes exactes de chaque campagne d'expériences
 - Des **options d'analyse critique** dans le même script : `--dedup`, `--drop`, `--seeds`,
   `--test-size`, `--tag`.
 - **Travail d'équipe Git** : une branche par membre (`feature/heart-aziz`, `feature/liver-fedi`,
-  `feature/diabete-omar`, `feature/kidney-rami`, `feature/skin-elyesse`), fusionnées dans
+  `feature/diabete-omar`, `feature/kidney-rami`, `feature/skin-elyesse`, branche commune du
+  binôme Khalil et Elyesse), fusionnées dans
   `main` après revue (correction d'un fichier inversé, harmonisation des conventions).
 
 ## 6. Expérimentations

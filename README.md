@@ -21,6 +21,9 @@ Modeling, Evaluation, Deployment).
 | Rami | Rein | D12-D14 | `feature/kidney-rami`, `feature/kidney--rami` | `report/kidney_analysis.md` |
 | Khalil, Elyesse | Peau | D15-D16 | `feature/skin-elyesse` | `report/skin_analysis.md` |
 
+Khalil et Elyesse ont travaillé en binôme sur une seule branche (`feature/skin-elyesse`) : les
+commits de la partie peau, poussés depuis le compte d'Elyesse, sont leur travail commun.
+
 Toutes les branches sont fusionnées dans `main` (intégration : `feature/integration`).
 
 ## Livrables
