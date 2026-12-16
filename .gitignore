@@ -8,3 +8,4 @@ data/raw/**/*.xlsx
 data/raw/**/*.zip
 results/figures/
 logs/
+report/rapport_final.html

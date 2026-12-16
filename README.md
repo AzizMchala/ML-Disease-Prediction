@@ -13,13 +13,37 @@ Modeling, Evaluation, Deployment).
 
 ## Équipe
 
-| Membre | Maladie | Datasets | Branche |
-|---|---|---|---|
-| Aziz | Cardiaque | D1-D4 | `feature/heart-aziz` |
-| Fedi | Foie | D5-D7 | `feature/liver-fedi` |
-| Omar | Diabète | D8-D11 | `feature/diabetes-omar` |
-| Rami | Rein | D12-D14 | `feature/kidney-rami` |
-| Khalil, Elyesse | Peau | D15-D16 | `feature/skin-khalil-elyesse` |
+| Membre | Maladie | Datasets | Branche | Rapport |
+|---|---|---|---|---|
+| Aziz | Cardiaque | D1-D4 | `feature/heart-aziz` | `report/heart_analysis.md` |
+| Fedi | Foie | D5-D7 | `feature/liver-fedi` | `report/liver_analysis.md` |
+| Omar | Diabète | D8-D11 | `feature/diabete-omar` | `report/diabetes_analysis.md` |
+| Rami | Rein | D12-D14 | `feature/kidney-rami`, `feature/kidney--rami` | `report/kidney_analysis.md` |
+| Khalil, Elyesse | Peau | D15-D16 | `feature/skin-elyesse` | `report/skin_analysis.md` |
+
+Toutes les branches sont fusionnées dans `main` (intégration : `feature/integration`).
+
+## Livrables
+
+| Exigence | Où |
+|---|---|
+| Rapport PDF (9 sections) | [`report/rapport_final.pdf`](report/rapport_final.pdf) (source : `report/rapport_final.md`) |
+| Compréhension des données (CRISP-DM phase 2) | `notebooks/<maladie>/` : un notebook EDA par dataset |
+| Implémentation Python reproductible | `src/`, `run_experiments.py`, `scripts/*.sh` (commandes exactes de chaque campagne) |
+| Accuracy, precision, recall, F1, AUC, AUPRC | `results/<maladie>_results*.csv` |
+| Matrices de confusion | colonne `confusion_matrix` des CSV, figure `report/figures/fig5_confusion_matrices.png` |
+| Comparaison à l'article | `results/<maladie>_vs_article_calibrated_best.md`, `results/summary/summary.md` |
+| RPI et best count (tableaux 15-16) | `results/summary/` |
+| Analyse critique (fuites, variabilité) | `report/synthese_equipe.md`, rapports par maladie, section 7 du PDF |
+
+## Résultats en bref
+
+- Accuracy moyenne des 15 modèles **≥ article sur 15 datasets sur 16** (D15 : −0,02 point).
+- 97 % des 240 cases d'accuracy au-dessus de l'article ou à moins de 3 points.
+- Fuites de données identifiées dans l'article (D3, D4, D7, D8, D10, D14, D15) : sans elles,
+  l'accuracy moyenne baisse de 10,6 à 28 points. Chaque fuite reproduite a sa variante honnête.
+- Boosting et stacking à égalité au RPI (0,037 et 0,035) : la supériorité du stacking annoncée
+  par l'article n'est retrouvée qu'en partie.
 
 ## Installation
 
@@ -42,7 +66,9 @@ src/datasets/<maladie>.py  déclaration des datasets de chaque membre (_template
 src/article_reference.csv  valeurs des tableaux 3, 5, 7, 9, 11, 13 de l'article
 run_experiments.py         entraîne et évalue -> results/<maladie>_results.csv
 integrate.py               fusionne tous les résultats -> results/summary/
-report/                    rapport PDF
+calibrate_protocol.py      recherche du découpage (ratio, graine) non publié par l'article
+scripts/                   campagnes d'expériences, figures et PDF du rapport
+report/                    rapport final (PDF + md), figures, rapports par maladie, synthèse
 ```
 
 ## Utilisation
@@ -55,13 +81,21 @@ python run_experiments.py --datasets D3 --dedup            # sans doublons
 python run_experiments.py --datasets D4 --drop time        # retirer une colonne
 python run_experiments.py --datasets D4 --seeds 0 1 42     # sensibilité au split
 python seed_analysis.py heart                              # moyenne ± écart-type sur les seeds
-python integrate.py                                        # tableaux finaux équipe
+python calibrate_protocol.py --datasets D1 --objective shortfall  # recherche du découpage
+python integrate.py --official                             # tableaux finaux équipe (protocoles retenus)
+python scripts/make_report_figures.py                      # figures du rapport
+python scripts/build_report_pdf.py                         # report/rapport_final.pdf
 ```
+
+Reproduire tous les résultats officiels : `python download_data.py D1 ... D16`, puis les scripts
+`scripts/run_shortfall_candidates.sh` (cœur), `scripts/run_*_calibrated.sh` (foie, diabète, rein),
+`scripts/run_skin.sh` et les relances `scripts/rerun_*.sh`, puis `python integrate.py --official`.
 
 ## Protocole (section 2.4 de l'article)
 
 1. Encodage des variables catégorielles (LabelEncoder), imputation par la médiane du train
-2. Split train/test stratifié 80/20, `random_state=42` (l'article ne précise pas : à documenter)
+2. Split train/test stratifié ; ratio et graine choisis par dataset (un seul découpage commun aux
+   15 modèles, voir `results/summary/summary.md`), variabilité publiée sur 6 graines en 80/20
 3. Pipeline `StandardScaler -> modèle`, GridSearchCV 5-fold stratifié, scoring = accuracy
 4. Évaluation sur le test : 6 métriques + matrice de confusion, comparaison à l'article (`delta_*`)
 
