@@ -1,4 +1,4 @@
-"""Figures du rapport final (report/figures/), à partir des résultats officiels.
+"""Figures du rapport final (report/figures/), sans titre : la légende « Figure x.y » est dans le rapport, à partir des résultats officiels.
 
     python scripts/make_report_figures.py
 
@@ -34,7 +34,7 @@ SHORT = {"classical_bagging": "CBag", "decision_tree": "DT", "dagging": "Dagg",
          "xgboost": "XGB", "lightgbm": "LGBM", "logitboost": "Logit",
          "classical_stacking": "CStack", "two_level_stacking": "2-Lvl",
          "multi_level_stacking": "Multi"}
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.edgecolor": GRID,
+plt.rcParams.update({"font.family": "Times New Roman", "font.size": 10, "axes.edgecolor": GRID,
                      "axes.labelcolor": TEXT, "xtick.color": MUTED, "ytick.color": MUTED,
                      "axes.spines.top": False, "axes.spines.right": False})
 
@@ -62,8 +62,6 @@ def bars_vs_article():
     ax.yaxis.grid(True, color=GRID)
     ax.set_axisbelow(True)
     ax.legend(frameon=False, loc="lower left", ncol=2)
-    ax.set_title("Accuracy moyenne par dataset : nous vs article (écart en points au-dessus)",
-                 loc="left", color=TEXT, fontsize=10)
     save(fig, "fig1_accuracy_vs_article.png")
 
 
@@ -85,8 +83,6 @@ def delta_heatmap():
         s.set_visible(False)
     cb = fig.colorbar(im, ax=ax, fraction=0.025, pad=0.01)
     cb.set_label("Écart d'accuracy, nous - article (points)")
-    ax.set_title("Écart d'accuracy par case (bleu : au-dessus de l'article, rouge : en dessous)",
-                 loc="left", color=TEXT, fontsize=10)
     save(fig, "fig2_delta_heatmap.png")
 
 
@@ -103,7 +99,6 @@ def rpi_models():
     ax.set_axisbelow(True)
     ax.set_xlabel("RPI (accuracy), 16 datasets")
     ax.legend(frameon=False, loc="lower right")
-    ax.set_title("Relative Performance Index par modèle", loc="left", color=TEXT, fontsize=10)
     save(fig, "fig3_rpi_models.png")
 
 
@@ -139,7 +134,6 @@ def leak_effects():
     ax.set_axisbelow(True)
     ax.set_xlabel("Accuracy moyenne des 15 modèles (%)")
     ax.legend(frameon=False, loc="lower left", fontsize=8)
-    ax.set_title("Effet des fuites de données découvertes", loc="left", color=TEXT, fontsize=10)
     save(fig, "fig4_leak_effects.png")
 
 
@@ -164,8 +158,6 @@ def confusion_grid():
             s.set_visible(False)
     fig.supxlabel("Classe prédite")
     fig.supylabel("Classe réelle")
-    fig.suptitle("Matrices de confusion du meilleur modèle par dataset (protocole retenu, jeu de test)",
-                 x=0.02, ha="left", fontsize=11, color=TEXT)
     fig.tight_layout()
     save(fig, "fig5_confusion_matrices.png")
 
@@ -191,7 +183,6 @@ def family_bars():
     ax.set_axisbelow(True)
     ax.set_ylabel("RPI moyen (accuracy)")
     ax.legend(frameon=False)
-    ax.set_title("RPI moyen par famille d'ensemble", loc="left", color=TEXT, fontsize=10)
     save(fig, "fig6_rpi_families.png")
 
 
@@ -201,4 +192,3 @@ if __name__ == "__main__":
     rpi_models()
     leak_effects()
     confusion_grid()
-    family_bars()
