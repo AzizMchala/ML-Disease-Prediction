@@ -1,6 +1,6 @@
 # Maladies du foie (D5-D7) : Data Understanding, résultats et analyse critique
 
-Responsable : Fedi (EDA, préparation, 6 seeds, analyse de la fuite D7) ; protocole calibré,
+Responsable : Fedi Aguerbaoui (EDA, préparation, 6 seeds, analyse de la fuite D7) ; protocole calibré,
 convention de classe de D6 et intégration : Aziz. Section destinée aux parties « Description des
 données » et « Résultats et discussion » du rapport.
 

@@ -1,6 +1,6 @@
 ---
 title: "Apprentissage par ensemble pour la prédiction de maladies : reproduction et analyse critique de Mahajan et al. (2024)"
-authors: "Aziz Mchala (maladies cardiaques, intégration), Fedi (foie), Omar Jebali (diabète), Rami Aggoun (rein), Khalil et Elyesse (peau)"
+authors: "Aziz Mchala (maladies cardiaques, intégration), Fedi Aguerbaoui (foie), Omar Jebali (diabète), Rami Aggoun (rein), Khalil Ben Ezzine et Elyesse Ben Moussa (peau)"
 ---
 
 # Apprentissage par ensemble pour la prédiction de maladies
@@ -9,8 +9,8 @@ Reproduction et analyse critique de Mahajan et al. (2024), A comparative evaluat
 learning ensemble approaches for disease prediction using multiple datasets, Health and
 Technology 14, 597-613.
 
-Équipe : Aziz Mchala (maladies cardiaques, D1-D4, intégration), Fedi (maladies du foie, D5-D7),
-Omar Jebali (diabète, D8-D11), Rami Aggoun (maladie rénale, D12-D14), Khalil et Elyesse
+Équipe : Aziz Mchala (maladies cardiaques, D1-D4, intégration), Fedi Aguerbaoui (maladies du foie, D5-D7),
+Omar Jebali (diabète, D8-D11), Rami Aggoun (maladie rénale, D12-D14), Khalil Ben Ezzine et Elyesse Ben Moussa
 (maladies de la peau, D15-D16).
 
 Code, données de résultats et notebooks : dépôt GitHub `AzizMchala/ML-Disease-Prediction`,
@@ -224,7 +224,7 @@ pipelines et grilles.
 
 ## Chapitre 4 : Implémentation
 
-Ce chapitre présente les outils et bibliothèques utilisés, l'architecture du code et les choix techniques qui ont permis à cinq membres de travailler sur un pipeline commun.
+Ce chapitre présente les outils et bibliothèques utilisés, l'architecture du code et les choix techniques qui ont permis à six membres de travailler sur un pipeline commun.
 
 **Outils.** Python 3.9, scikit-learn 1.5.2, XGBoost 2.1.4, LightGBM 4.6.0, CatBoost 1.2.7,
 pandas 2.2.3, NumPy 1.26.4, matplotlib 3.9.2, Jupyter (`requirements.txt`).
@@ -260,7 +260,7 @@ scripts/                 commandes exactes de chaque campagne d'expériences
   `--test-size`, `--tag`.
 - **Travail d'équipe Git** : une branche par membre (`feature/heart-aziz`, `feature/liver-fedi`,
   `feature/diabete-omar`, `feature/kidney-rami`, `feature/skin-elyesse`, branche commune du
-  binôme Khalil et Elyesse), fusionnées dans
+  binôme Khalil Ben Ezzine et Elyesse Ben Moussa), fusionnées dans
   `main` après revue (correction d'un fichier inversé, harmonisation des conventions).
 
 ## Chapitre 5 : Expérimentations
@@ -322,7 +322,7 @@ Tableau : Grilles d'hyperparamètres explorées par GridSearchCV.
 - **Doublons** : relance sans doublons (`--dedup`) sur D1, D3, D6, D8, D10.
 - **Fuites** : relance sans la variable suspecte : D4 sans `time`, D7 sans 19 colonnes
   post-diagnostic ou structurelles, D14 sans l'index, D15 sans position de ligne ni `lesion_id`
-  (plus la cascade d'ablations d'Elyesse).
+  (plus la cascade d'ablations d'Elyesse Ben Moussa).
 - **Variables cliniques fortes** : D12/D13 sans créatinine, hémoglobine et densité urinaire.
 
 ## Chapitre 6 : Résultats et discussion
@@ -456,7 +456,7 @@ classe minoritaire, l'AUC et l'AUPRC sont plus informatifs.
 ## Conclusion générale
 
 **Synthèse.** Nous avons implémenté les 15 variantes d'ensemble de l'article (dont Dagging et
-LogitBoost, absents de sklearn) dans un pipeline unique, reproductible et partagé par cinq
+LogitBoost, absents de sklearn) dans un pipeline unique, reproductible et partagé par six
 membres. Avec un protocole reconstruit honnêtement (un seul découpage par dataset, commun à tous
 les modèles), nous égalons ou dépassons l'accuracy moyenne de l'article sur 15 datasets sur 16, et
 97 % des cases d'accuracy sont au-dessus de l'article ou à moins de 3 points.

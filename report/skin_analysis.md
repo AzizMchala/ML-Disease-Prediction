@@ -1,6 +1,6 @@
 # Maladies de la peau (D15-D16) : Data Understanding, résultats et analyse critique
 
-Responsables : Khalil et Elyesse (EDA détaillée, ablations de D15, calibrage de D16) ;
+Responsables : Khalil Ben Ezzine et Elyesse Ben Moussa (EDA détaillée, ablations de D15, calibrage de D16) ;
 reproduction du 100 % de D15, grilles complètes et intégration : Aziz. Section destinée aux parties « Description des données » et « Résultats et
 discussion » du rapport.
 
