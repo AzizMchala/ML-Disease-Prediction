@@ -19,10 +19,10 @@ Modeling, Evaluation, Deployment).
 | Fedi Aguerbaoui | Foie | D5-D7 | `feature/liver-fedi` | `report/liver_analysis.md` |
 | Omar Jebali | Diabète | D8-D11 | `feature/diabete-omar` | `report/diabetes_analysis.md` |
 | Rami Aggoun | Rein | D12-D14 | `feature/kidney-rami`, `feature/kidney--rami` | `report/kidney_analysis.md` |
-| Khalil Ben Ezzine, Elyesse Ben Moussa | Peau | D15-D16 | `feature/skin-elyesse` | `report/skin_analysis.md` |
+| Khalil Ben Ezzine, Elyes Ben Moussa | Peau | D15-D16 | `feature/skin-elyesse` | `report/skin_analysis.md` |
 
-Khalil Ben Ezzine et Elyesse Ben Moussa ont travaillé en binôme sur une seule branche (`feature/skin-elyesse`) : les
-commits de la partie peau, poussés depuis le compte d'Elyesse, sont leur travail commun.
+Khalil Ben Ezzine et Elyes Ben Moussa ont travaillé en binôme sur une seule branche (`feature/skin-elyesse`) : les
+commits de la partie peau, poussés depuis le compte d'Elyes, sont leur travail commun.
 
 Toutes les branches sont fusionnées dans `main` (intégration : `feature/integration`).
 

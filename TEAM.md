@@ -49,6 +49,6 @@ L'exemple complet à suivre : branche `feature/heart-aziz`.
 | Fedi (foie) | D5-D7 | Cible ILPD souvent codée 1/2 : convertir en 1 = malade dans `transform` |
 | Omar (diabète) | D8-D11 | Pima : les 0 en glucose, tension, BMI et insuline sont des valeurs manquantes |
 | Rami (rein) | D12-D14 | CKD : texte avec espaces/tabulations (`"ckd\t"`), beaucoup de manquants. L'exemple est dans `_template.py` |
-| Khalil, Elyesse (peau) | D15-D16 | Multiclasse : `expected = (lignes, None, None)`. Métriques pondérées, AUC un-contre-tous (déjà géré) |
+| Khalil, Elyes (peau) | D15-D16 | Multiclasse : `expected = (lignes, None, None)`. Métriques pondérées, AUC un-contre-tous (déjà géré) |
 
 À la fin : `python integrate.py` fusionne tous les résultats dans `results/summary/` (RPI, best count) pour le rapport commun.

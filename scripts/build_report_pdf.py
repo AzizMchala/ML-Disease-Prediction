@@ -112,7 +112,7 @@ COVER = """
       <tr><td>Fedi Aguerbaoui</td><td>Maladies du foie</td><td>D5-D7</td></tr>
       <tr><td>Omar Jebali</td><td>Diabète</td><td>D8-D11</td></tr>
       <tr><td>Rami Aggoun</td><td>Maladie rénale chronique</td><td>D12-D14</td></tr>
-      <tr><td>Khalil Ben Ezzine<br>Elyesse Ben Moussa</td><td>Maladies de la peau (binôme)</td><td>D15-D16</td></tr>
+      <tr><td>Khalil Ben Ezzine<br>Elyes Ben Moussa</td><td>Maladies de la peau (binôme)</td><td>D15-D16</td></tr>
     </table>
     <p class="lbl">Encadré par :</p>
     <p>Mme Rym Ben Smida</p>

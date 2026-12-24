@@ -1,6 +1,6 @@
 # Maladies de la peau (D15-D16) : Data Understanding, résultats et analyse critique
 
-Responsables : Khalil Ben Ezzine et Elyesse Ben Moussa (EDA détaillée, ablations de D15, calibrage de D16) ;
+Responsables : Khalil Ben Ezzine et Elyes Ben Moussa (EDA détaillée, ablations de D15, calibrage de D16) ;
 reproduction du 100 % de D15, grilles complètes et intégration : Aziz. Section destinée aux parties « Description des données » et « Résultats et
 discussion » du rapport.
 
@@ -8,7 +8,7 @@ discussion » du rapport.
 
 Préparation : `src/datasets/skin.py`. Notebooks EDA exécutés : `notebooks/skin/01_eda_D15.ipynb`,
 `notebooks/skin/02_eda_D16.ipynb` (générés par `scripts/make_skin_notebooks.py`). EDA détaillée
-d'Elyesse (lésions multi-images, tests ANOVA) : `notebooks/skin/elyesse/`.
+d'Elyes (lésions multi-images, tests ANOVA) : `notebooks/skin/elyesse/`.
 
 | | Dataset | Lignes | Classes | Variables | Constat EDA principal |
 |---|---|---|---|---|---|
@@ -83,9 +83,9 @@ classical stacking 97,3 %.
 5. **Multiclasse.** L'article ne précise pas la moyenne utilisée pour ces datasets multiclasses ;
    nous utilisons la moyenne pondérée, la seule compatible avec ses chiffres de D15.
 
-### Ablation des fuites de D15 (travail d'Elyesse)
+### Ablation des fuites de D15 (travail d'Elyes)
 
-Expériences d'Elyesse (seed 42, grilles rapides, 14 modèles), fichiers dans
+Expériences d'Elyes (seed 42, grilles rapides, 14 modèles), fichiers dans
 `results/skin_ablation_elyesse/`. Dans sa version, `image_id` est encodé par ordre alphabétique
 (identifiant aléatoire, pas l'ordre du fichier), d'où 77 % et pas 100 % au départ.
 

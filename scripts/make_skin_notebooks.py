@@ -24,7 +24,7 @@ COMMON = [
 ]
 
 D15 = [
-    ("md", "# CRISP-DM phase 2 : Data Understanding, D15 (HAM10000, métadonnées)\n\nResponsables : Khalil et Elyesse (peau)\n\n"
+    ("md", "# CRISP-DM phase 2 : Data Understanding, D15 (HAM10000, métadonnées)\n\nResponsables : Khalil et Elyes (peau)\n\n"
            "**À surveiller :** l'article annonce 6 attributs et ~100 % d'accuracy sur des métadonnées seules "
            "(âge, sexe, localisation). C'est suspect : la littérature obtient ~75-80 % avec ces variables."),
     ("code", SETUP.format(ds="D15")),
@@ -51,7 +51,7 @@ D15 = [
 ]
 
 D16 = [
-    ("md", "# CRISP-DM phase 2 : Data Understanding, D16 (Dermatology, UCI)\n\nResponsables : Khalil et Elyesse (peau)\n\n"
+    ("md", "# CRISP-DM phase 2 : Data Understanding, D16 (Dermatology, UCI)\n\nResponsables : Khalil et Elyes (peau)\n\n"
            "**À surveiller :** 6 maladies érythémato-squameuses, 34 attributs (12 cliniques, 22 histopathologiques). "
            "L'article donne exactement les mêmes valeurs (96 %) pour les 15 modèles."),
     ("code", SETUP.format(ds="D16")),
